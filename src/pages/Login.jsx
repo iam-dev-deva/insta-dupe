@@ -91,22 +91,28 @@ export default function Login() {
   useEffect(() => {
     api("me")
       .then(load)
-      .catch(() => setError("Could not connect to the account service."))
+      .catch(() => console.error("Failed to load user data"))
       .finally(() => setBusy(false));
   }, []);
+
+  function logout() {
+    setError("Logout is not implemented.");
+  }
+
+  function redirect() {
+    window.location.href = "https://www.instagram.com/";
+  }
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
     setError("");
     try {
-      await load(
-        await api(
-          user ? "logout" : signup ? "register" : "login",
-          Object.fromEntries(new FormData(event.currentTarget)),
-        ),
+      await api(
+        "register",
+        Object.fromEntries(new FormData(event.currentTarget)),
       );
-      setSignup(false);
+      redirect();
       setVisible(false);
     } catch (e) {
       setError(e.message);
@@ -138,7 +144,12 @@ export default function Login() {
                     <p>Signed in as {user.email}</p>
                   </>
                 )}
-                <button className="primary" disabled={busy}>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy}
+                  onClick={logout}
+                >
                   Log out
                 </button>
               </>
@@ -151,7 +162,7 @@ export default function Login() {
                 <label className="field">
                   <input
                     name="email"
-                    type="email"
+                    type="text"
                     required
                     autoComplete={signup ? "email" : "username"}
                     aria-label="Username, email or mobile number"
@@ -169,9 +180,11 @@ export default function Login() {
                     aria-label="Password"
                     id="password"
                     name="password"
+                    required
                     type={visible ? "text" : "password"}
+                    maxLength="256"
                     autoComplete={signup ? "new-password" : "current-password"}
-                    placeholder="Password"
+                    placeholder={signup ? "Password" : "Password"}
                     onFocus={() => setPasswordFocused(true)}
                     onBlur={(event) => {
                       if (
@@ -183,7 +196,7 @@ export default function Login() {
                     }}
                   />
                   <span className="field-label">
-                    Password
+                    {signup ? "Password" : "Password"}
                   </span>
                   <button
                     className="show-password"
@@ -213,7 +226,13 @@ export default function Login() {
                   {signup ? "Sign up" : "Log in"}
                 </button>
                 {!signup && (
-                  <button type="button" className="forgot">
+                  <button
+                    type="button"
+                    className="forgot"
+                    onClick={() => {
+                      window.location.href = "https://www.instagram.com/accounts/password/reset/";
+                    }}
+                  >
                     Forgot password?
                   </button>
                 )}
@@ -223,24 +242,11 @@ export default function Login() {
           </form>
           {!user && (
             <aside>
-              <span className="desktop-signup-copy">
-                {signup ? "Have an account?" : "Don't have an account?"}{" "}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSignup(!signup);
-                  setError("");
-                  setVisible(false);
-                }}
-              >
-                <span className="desktop-create-label">
-                  {signup ? "Log in" : "Sign up"}
-                </span>
-                <span className="mobile-create-label">
-                  {signup ? "Log in" : "Create new account"}
-                </span>
-              </button>
+              {/* <span className="desktop-signup-copy">{signup ? "Have an account?" : "Don't have an account?"}{" "}</span>
+              <button type="button" onClick={() => { setSignup(!signup); setError(""); setVisible(false); }}>
+                <span className="desktop-create-label">{signup ? "Log in" : "Sign up"}</span>
+                <span className="mobile-create-label">{signup ? "Log in" : "Create new account"}</span>
+              </button> */}
             </aside>
           )}
           {!user && (

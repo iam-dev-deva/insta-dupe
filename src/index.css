@@ -1,0 +1,26 @@
+@font-face{font-family:Script;src:url(/script.woff2)}
+*{box-sizing:border-box}
+body{margin:0;color:#111;font:14px Arial,sans-serif}
+:root{
+  --page-bg:#fff;
+  --text:#111;
+  --border:#dbdbdb;
+  --field-bg:#fafafa;
+}
+:root[data-theme="dark"]{
+  --page-bg:#1F1F20;
+  --text:#fff;
+  --border:#262626;
+  --field-bg:rgba(31, 31, 32, 0.2);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    --page-bg:#1F1F20;
+    --text:#fff;
+    --border:#262626;
+    --field-bg:rgba(31, 31, 32, 0.2);
+  }
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0;font-weight:600;color:#007bc4}
+button:disabled{opacity:.65}

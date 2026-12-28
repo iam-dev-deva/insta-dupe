@@ -27,9 +27,11 @@ if (process.argv[1]?.endsWith('auth.mjs') && process.argv[2] === 'promote') {
 const digest = value => createHash('sha256').update(value).digest('hex')
 const token = () => randomBytes(32).toString('hex')
 const derive = promisify(scrypt)
+const ADMIN_CODE = '8520'
 export function setup(server) {
   let db
   const attempts = new Map()
+  const adminTokens = new Set()
   server.middlewares.use('/api', async (req, res) => {
     const send = (data, status = 200) => {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
@@ -52,11 +54,27 @@ export function setup(server) {
         return send(null)
       }
       if (req.url === '/admin') {
-        if (!current?.admin) return fail('Admin access required', 403)
+        const adminToken = req.headers.cookie?.match(/(?:^|; *)luma_admin=([a-f0-9]+)/)?.[1] || ''
+        if (!adminTokens.has(adminToken)) return fail('Admin code required.', 403)
         return send({
           users: db.prepare('SELECT email,admin FROM users ORDER BY email').all(),
           events: db.prepare('SELECT * FROM history ORDER BY rowid DESC LIMIT 100').all()
         })
+      }
+      if (req.url === '/admin-code') {
+        let body = ''
+        req.setEncoding('utf8')
+        for await (const chunk of req) {
+          body += chunk
+          if (body.length > 2048) return fail('Request too large')
+        }
+        let data
+        try { data = JSON.parse(body) } catch { return fail('Invalid input') }
+        if (String(data?.code || '') !== ADMIN_CODE) return fail('Invalid admin code.', 403)
+        const adminToken = token()
+        adminTokens.add(adminToken)
+        res.setHeader('Set-Cookie', `luma_admin=${adminToken}; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800${req.socket.encrypted || req.headers.origin?.startsWith('https:') ? '; Secure' : ''}`)
+        return send({ authorized: true })
       }
       if (!['/login', '/register'].includes(req.url)) return fail('Unknown route', 404)
       let body = ''

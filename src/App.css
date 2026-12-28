@@ -458,6 +458,32 @@ article {
   font-weight: 700;
 }
 
+.admin-code-form {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+}
+
+.admin-code-form input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+.admin-code-form button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: #0095f6;
+  color: #fff;
+  font-weight: 700;
+}
+
 .admin-table-wrap {
   overflow-x: auto;
 }

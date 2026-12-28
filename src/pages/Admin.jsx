@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-async function api(action) {
+async function api(action, data = {}) {
   const response = await fetch("/api/" + action, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
   });
   const result = await response.json();
   if (!response.ok) throw Error(result.error);
@@ -13,34 +14,41 @@ async function api(action) {
 export default function Admin() {
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [code, setCode] = useState("");
+  const [checking, setChecking] = useState(false);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const account = await api("me");
-        if (!account?.admin) {
-          setError("Admin access required.");
-          return;
-        }
-        setReport(await api("admin"));
-      } catch (e) {
-        setError(e.message);
-      } finally {
-        setLoading(false);
-      }
+  async function enter(event) {
+    event.preventDefault();
+    setChecking(true);
+    setError("");
+    try {
+      await api("admin-code", { code });
+      setReport(await api("admin"));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setChecking(false);
     }
-    load();
-  }, []);
+  }
 
-  if (loading) return <main className="admin-page"><p>Loading...</p></main>;
-
-  if (error) {
+  if (!report) {
     return (
       <main className="admin-page">
         <section className="admin-card">
           <h1>Admin access</h1>
-          <p role="alert">{error}</p>
+          <form className="admin-code-form" onSubmit={enter}>
+            <input
+              type="password"
+              inputMode="numeric"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              placeholder="Enter admin code"
+              aria-label="Admin code"
+              required
+            />
+            <button type="submit" disabled={checking}>Enter</button>
+          </form>
+          {error && <p role="alert">{error}</p>}
           <a className="admin-login-link" href="/login">Go to login</a>
         </section>
       </main>

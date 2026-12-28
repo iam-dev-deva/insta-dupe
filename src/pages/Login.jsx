@@ -14,9 +14,23 @@ async function api(action, data = {}) {
 function Phones() {
   return (
     <section className="promo" aria-label="Instagram close friends preview">
-      <img className="promo-logo" src="https://static.cdninstagram.com/rsrc.php/yY/r/X32GsrNzif6.webp" alt="Instagram" />
-      <h1>See everyday<br />moments from your<br /><span>close friends.</span></h1>
-      <img className="promo-image" src="https://static.cdninstagram.com/rsrc.php/yR/r/92ZsVHNkyvf.webp" alt="" />
+      <img
+        className="promo-logo"
+        src="https://static.cdninstagram.com/rsrc.php/yY/r/X32GsrNzif6.webp"
+        alt="Instagram"
+      />
+      <h1>
+        See everyday
+        <br />
+        moments from your
+        <br />
+        <span>close friends.</span>
+      </h1>
+      <img
+        className="promo-image"
+        src="https://static.cdninstagram.com/rsrc.php/yR/r/92ZsVHNkyvf.webp"
+        alt=""
+      />
     </section>
   );
 }
@@ -35,7 +49,10 @@ function Dashboard({ report }) {
       <h2>Recent activity</h2>
       {report.events.map((e, i) => (
         <div key={i}>
-          <span>{e.email}<small>{new Date(e.time).toLocaleString()}</small></span>
+          <span>
+            {e.email}
+            <small>{new Date(e.time).toLocaleString()}</small>
+          </span>
           <strong>{e.status}</strong>
         </div>
       ))}
@@ -51,7 +68,11 @@ export default function Login() {
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
-  const [theme, setTheme] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const [theme, setTheme] = useState(() =>
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light",
+  );
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -68,7 +89,10 @@ export default function Login() {
   }
 
   useEffect(() => {
-    api("me").then(load).catch(() => setError("Could not connect to the account service.")).finally(() => setBusy(false));
+    api("me")
+      .then(load)
+      .catch(() => setError("Could not connect to the account service."))
+      .finally(() => setBusy(false));
   }, []);
 
   async function submit(event) {
@@ -76,7 +100,12 @@ export default function Login() {
     setBusy(true);
     setError("");
     try {
-      await load(await api(user ? "logout" : signup ? "register" : "login", Object.fromEntries(new FormData(event.currentTarget))));
+      await load(
+        await api(
+          user ? "logout" : signup ? "register" : "login",
+          Object.fromEntries(new FormData(event.currentTarget)),
+        ),
+      );
       setSignup(false);
       setVisible(false);
     } catch (e) {
@@ -93,50 +122,144 @@ export default function Login() {
         <article>
           <form onSubmit={submit}>
             <div className="mobile-language">English (US)</div>
-            <img className="mobile-logo" src="https://static.cdninstagram.com/rsrc.php/yY/r/X32GsrNzif6.webp" alt="Instagram" />
+            <img
+              className="mobile-logo"
+              src="https://static.cdninstagram.com/rsrc.php/yY/r/X32GsrNzif6.webp"
+              alt="Instagram"
+            />
             <header>Instagram</header>
             {user ? (
               <>
-                {report ? <Dashboard report={report} /> : <><h1>Welcome to Instagram</h1><p>Signed in as {user.email}</p></>}
-                <button className="primary" disabled={busy}>Log out</button>
+                {report ? (
+                  <Dashboard report={report} />
+                ) : (
+                  <>
+                    <h1>Welcome to Instagram</h1>
+                    <p>Signed in as {user.email}</p>
+                  </>
+                )}
+                <button className="primary" disabled={busy}>
+                  Log out
+                </button>
               </>
             ) : (
               <>
-                {!signup && <h1 className="desktop-login-title">Log in to Instagram</h1>}
+                {!signup && (
+                  <h1 className="desktop-login-title">Log in to Instagram</h1>
+                )}
                 {signup && <h1>Create your Instagram account</h1>}
                 <label className="field">
-                  <input name="email" type="email" required autoComplete={signup ? "email" : "username"} aria-label="Username, email or mobile number" placeholder="Username, email or mobile number" maxLength="254" />
-                  <span className="field-label">Username, email or mobile number</span>
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete={signup ? "email" : "username"}
+                    aria-label="Username, email or mobile number"
+                    placeholder="Username, email or mobile number"
+                    maxLength="254"
+                  />
+                  <span className="field-label">
+                    Username, email or mobile number
+                  </span>
                 </label>
-                <span className={`field${passwordFocused ? " password-focused" : ""}`}>
-                  <input aria-label="Password" id="password" name="password" required type={visible ? "text" : "password"} minLength="10" maxLength="256" autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? "Password (10+ characters)" : "Password"} onFocus={() => setPasswordFocused(true)} onBlur={(event) => { if (!event.currentTarget.parentElement.contains(event.relatedTarget)) setPasswordFocused(false); }} />
-                  <span className="field-label">{signup ? "Password (10+ characters)" : "Password"}</span>
-                  <button className="show-password" type="button" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible(!visible)}>
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="3" />
+                <span
+                  className={`field${passwordFocused ? " password-focused" : ""}`}
+                >
+                  <input
+                    aria-label="Password"
+                    id="password"
+                    name="password"
+                    type={visible ? "text" : "password"}
+                    autoComplete={signup ? "new-password" : "current-password"}
+                    placeholder="Password"
+                    onFocus={() => setPasswordFocused(true)}
+                    onBlur={(event) => {
+                      if (
+                        !event.currentTarget.parentElement.contains(
+                          event.relatedTarget,
+                        )
+                      )
+                        setPasswordFocused(false);
+                    }}
+                  />
+                  <span className="field-label">
+                    Password
+                  </span>
+                  <button
+                    className="show-password"
+                    type="button"
+                    aria-label={visible ? "Hide password" : "Show password"}
+                    aria-pressed={visible}
+                    onClick={() => setVisible(!visible)}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="22"
+                      height="22"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                      <circle cx="12" cy="12" r="3" />
                       {!visible && <path d="M4 20 20 4" />}
                     </svg>
                   </button>
                 </span>
-                <button className="primary" disabled={busy}>{signup ? "Sign up" : "Log in"}</button>
-                {!signup && <button type="button" className="forgot">Forgot password?</button>}
+                <button className="primary" disabled={busy}>
+                  {signup ? "Sign up" : "Log in"}
+                </button>
+                {!signup && (
+                  <button type="button" className="forgot">
+                    Forgot password?
+                  </button>
+                )}
               </>
             )}
             {error && <p role="alert">{error}</p>}
           </form>
           {!user && (
             <aside>
-              <span className="desktop-signup-copy">{signup ? "Have an account?" : "Don't have an account?"}{" "}</span>
-              <button type="button" onClick={() => { setSignup(!signup); setError(""); setVisible(false); }}>
-                <span className="desktop-create-label">{signup ? "Log in" : "Sign up"}</span>
-                <span className="mobile-create-label">{signup ? "Log in" : "Create new account"}</span>
+              <span className="desktop-signup-copy">
+                {signup ? "Have an account?" : "Don't have an account?"}{" "}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSignup(!signup);
+                  setError("");
+                  setVisible(false);
+                }}
+              >
+                <span className="desktop-create-label">
+                  {signup ? "Log in" : "Sign up"}
+                </span>
+                <span className="mobile-create-label">
+                  {signup ? "Log in" : "Create new account"}
+                </span>
               </button>
             </aside>
           )}
-          {!user && <div className="mobile-meta"><img src="https://static.cdninstagram.com/rsrc.php/yU/r/u_xNYO0VfQm.webp" alt="" /></div>}
+          {!user && (
+            <div className="mobile-meta">
+              <img
+                src="https://static.cdninstagram.com/rsrc.php/yU/r/u_xNYO0VfQm.webp"
+                alt=""
+              />
+            </div>
+          )}
         </article>
       </main>
-      <footer className="desktop-footer">Meta&nbsp;&nbsp; About&nbsp;&nbsp; Blog&nbsp;&nbsp; Jobs&nbsp;&nbsp; Help&nbsp;&nbsp; API&nbsp;&nbsp; Privacy&nbsp;&nbsp; Terms&nbsp;&nbsp; Locations&nbsp;&nbsp; Instagram Lite&nbsp;&nbsp; Threads&nbsp;&nbsp; Contact uploading and non-users&nbsp;&nbsp; Meta Verified&nbsp;&nbsp; © 2026 Instagram</footer>
+      <footer className="desktop-footer">
+        Meta&nbsp;&nbsp; About&nbsp;&nbsp; Blog&nbsp;&nbsp; Jobs&nbsp;&nbsp;
+        Help&nbsp;&nbsp; API&nbsp;&nbsp; Privacy&nbsp;&nbsp; Terms&nbsp;&nbsp;
+        Locations&nbsp;&nbsp; Instagram Lite&nbsp;&nbsp; Threads&nbsp;&nbsp;
+        Contact uploading and non-users&nbsp;&nbsp; Meta Verified&nbsp;&nbsp; ©
+        2026 Instagram
+      </footer>
     </>
   );
 }

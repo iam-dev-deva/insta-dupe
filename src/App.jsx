@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import Admin from "./pages/Admin";
 
 export default function App() {
   const [path, setPath] = useState(window.location.pathname);
@@ -17,5 +18,7 @@ export default function App() {
     setPath(nextPath);
   };
 
-  return path === "/login" ? <Login /> : <Home navigate={navigate} />;
+  if (path === "/login") return <Login />;
+  if (path === "/admin") return <Admin />;
+  return <Home navigate={navigate} />;
 }

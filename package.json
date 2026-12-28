@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "backend": "node server.mjs",
+    "frontend": "npm run build && node frontend-server.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

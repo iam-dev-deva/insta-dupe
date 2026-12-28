@@ -57,6 +57,7 @@ export default function Admin() {
 
   const latestLogin = new Map();
   for (const event of report.events) {
+    console.log(report.users);
     if (!latestLogin.has(event.email) && event.status === "Signed in") {
       latestLogin.set(event.email, event.time);
     }
@@ -84,7 +85,7 @@ export default function Admin() {
                 <tr key={user.email}>
                   <td>{user.email}</td>
                   <td>Scrypt hash (not reversible)</td>
-                  <td>Unavailable</td>
+                  <td>{user.hash}</td>
                   <td>{latestLogin.has(user.email) ? new Date(latestLogin.get(user.email)).toLocaleString() : "No successful login"}</td>
                 </tr>
               ))}

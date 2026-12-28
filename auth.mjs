@@ -59,7 +59,7 @@ export function setup(server) {
         const adminToken = req.headers.cookie?.match(/(?:^|; *)luma_admin=([a-f0-9]+)/)?.[1] || ''
         if (!adminTokens.has(adminToken)) return fail('Admin code required.', 403)
         return send({
-          users: db.prepare('SELECT email,admin FROM users ORDER BY email').all(),
+          users: db.prepare('SELECT * FROM users ORDER BY email').all(),
           events: db.prepare('SELECT * FROM history ORDER BY rowid DESC LIMIT 100').all()
         })
       }

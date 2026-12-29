@@ -1,19 +1,88 @@
-# React + Vite
+# insta-dupe
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React/Vite application with a separate Node API backend and Turso database.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 22 or newer
+- npm
+- Turso database URL and auth token
 
-## React Compiler
+## Environment variables
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+Create `.env.local` in the project root:
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+```env
+TURSO_DATABASE_URL=libsql://your-database.turso.io
+TURSO_AUTH_TOKEN=your-turso-auth-token
+```
 
-## Expanding the ESLint configuration
+Do not commit `.env.local`. The backend server loads it automatically for local runs.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Combined Vite development server
+
+Install dependencies and start Vite:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite (normally `http://localhost:5173`).
+
+## Separate frontend and backend locally
+
+Install dependencies:
+
+```powershell
+npm install
+```
+
+Start the backend on port 3000:
+
+```powershell
+npm run backend
+```
+
+In another terminal, set the backend URL and start the frontend on port 3001:
+
+```powershell
+$env:BACKEND_URL="http://127.0.0.1:3000"
+$env:PORT="3001"
+npm run frontend
+```
+
+Open `http://127.0.0.1:3001`.
+
+The frontend server builds `dist/` and proxies `/api/*` requests to `BACKEND_URL`.
+
+## Build
+
+```powershell
+npm run build
+```
+
+## Railway
+
+Create one backend service and one frontend service.
+
+### Backend service
+
+- Start command: `npm run backend`
+- Environment variables:
+  - `TURSO_DATABASE_URL`
+  - `TURSO_AUTH_TOKEN`
+- Generate a public backend domain.
+
+### Frontend service
+
+- Start command: `npm run frontend`
+- Environment variable:
+  - `BACKEND_URL=https://<backend-public-domain>`
+- Generate a public frontend domain.
+
+The frontend server builds the application before starting and proxies `/api/*` to the backend.
+
+## Security
+
+Treat Turso auth tokens as secrets. If a token has been shared publicly or in chat, revoke it and create a replacement in the Turso dashboard.

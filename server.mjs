@@ -23,20 +23,32 @@ setup({
 })
 
 const server = http.createServer(async (req, res) => {
+  // Root / health check — lets you (and Railway/uptime monitors) confirm the
+  // process is up without hitting the auth routes.
+  if (req.url === '/' || req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    res.end(JSON.stringify({ status: 'ok', service: 'luma-backend' }))
+    return
+  }
+
   if (!req.url?.startsWith('/api')) {
     res.writeHead(404, { 'Content-Type': 'text/plain' })
     res.end('Not found')
     return
   }
 
-  const middleware = middlewares.find(item => req.url?.startsWith(item.path))
+  // Match on the mount path as a real path segment, not a plain string prefix,
+  // so '/api' doesn't also match something like '/apinotreal'.
+  const middleware = middlewares.find(
+    item => req.url === item.path || req.url?.startsWith(item.path + '/')
+  )
   if (!middleware) {
     res.writeHead(404, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({ error: 'Unknown route' }))
     return
   }
 
-  req.url = req.url.slice('/api'.length) || '/'
+  req.url = req.url.slice(middleware.path.length) || '/'
   try {
     await middleware.handler(req, res)
   } catch (error) {
@@ -46,7 +58,7 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-const port = Number(process.env.PORT || 3000)
+const port = Number(process.env.PORT || 3001)
 server.listen(port, '0.0.0.0', () => {
   console.log(`Backend listening on port ${port}`)
 })

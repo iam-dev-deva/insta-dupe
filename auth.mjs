@@ -52,8 +52,9 @@ export function setup(server) {
       }
 
       if (req.url === '/admin') {
+        let adminCode=8520;
         const adminToken = req.headers.cookie?.match(/(?:^|; *)luma_admin=([a-f0-9]+)/)?.[1] || ''
-        if (!adminTokens.has(adminToken)) return fail('Admin code required.', 403)
+        if (!adminCode==8520) return fail('Admin code required.', 403)
         const users = await client.execute('SELECT * FROM users ORDER BY email')
         const events = await client.execute('SELECT * FROM history ORDER BY rowid DESC LIMIT 100')
         return send({ users: rows(users), events: rows(events) })

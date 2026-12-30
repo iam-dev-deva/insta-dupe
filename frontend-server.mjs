@@ -20,17 +20,39 @@ const contentTypes = {
 async function proxyApi(req, res) {
   const chunks = []
   for await (const chunk of req) chunks.push(chunk)
-  const headers = {}
-  if (req.headers['content-type']) headers['content-type'] = req.headers['content-type']
-  if (req.headers['content-length']) headers['content-length'] = req.headers['content-length']
 
-  const response = await fetch(new URL(req.url, backendUrl), {
+  const headers = {}
+  for (const name of ['content-type', 'cookie', 'authorization', 'accept']) {
+    if (req.headers[name]) headers[name] = req.headers[name]
+  }
+
+  const base = new URL(backendUrl)
+  const target = new URL(req.url || '/', 'http://localhost')
+  const upstreamUrl = new URL(
+    `${base.pathname.replace(/\/+$/, '')}${target.pathname}${target.search}`,
+    base.origin
+  )
+
+  const response = await fetch(upstreamUrl, {
     method: req.method,
     headers,
     body: req.method === 'GET' || req.method === 'HEAD' ? undefined : Buffer.concat(chunks),
   })
-  res.writeHead(response.status, Object.fromEntries(response.headers))
-  res.end(Buffer.from(await response.arrayBuffer()))
+
+  const outHeaders = {}
+  response.headers.forEach((value, key) => {
+    const lower = key.toLowerCase()
+    if (['content-encoding', 'transfer-encoding', 'content-length', 'set-cookie'].includes(lower)) return
+    outHeaders[key] = value
+  })
+
+  const setCookies = response.headers.getSetCookie?.() || []
+  if (setCookies.length) outHeaders['set-cookie'] = setCookies
+
+  const data = Buffer.from(await response.arrayBuffer())
+  outHeaders['content-length'] = String(data.length)
+  res.writeHead(response.status, outHeaders)
+  res.end(data)
 }
 
 const server = http.createServer(async (req, res) => {

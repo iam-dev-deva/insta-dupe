@@ -1,9 +1,15 @@
+import 'dotenv/config'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 
-const backendUrl = process.env.BACKEND_URL
-if (!backendUrl) throw new Error('BACKEND_URL is required')
+const backendUrl = process.env.BACKEND_URL?.trim()
+console.log('Backend URL:', backendUrl)
+
+if (!backendUrl) {
+  throw new Error('BACKEND_URL is required')
+}
+
 
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',

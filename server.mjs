@@ -2,7 +2,7 @@ import http from 'node:http'
 import { readFileSync, existsSync } from 'node:fs'
 
 function loadLocalEnv() {
-  const envFile = new URL('./.env.local', import.meta.url)
+  const envFile = new URL('./.env', import.meta.url)
   if (!existsSync(envFile)) return
   for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
     const match = line.match(/^([^=]+)=(.*)$/)
